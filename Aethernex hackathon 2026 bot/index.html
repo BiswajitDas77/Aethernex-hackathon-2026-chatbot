@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meltdown Support - Autism Care Companion</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 600px;
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .section {
+            margin-bottom: 25px;
+        }
+        
+        .section-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: #555;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        input[type="text"],
+        input[type="number"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+            border: 2px solid #e0e0e0;
+        }
+        
+        .btn-secondary:hover {
+            background: #e8e8e8;
+        }
+        
+        .response-box {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 6px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .response-box.visible {
+            display: block;
+        }
+        
+        .response-box.success {
+            border-left-color: #4caf50;
+        }
+        
+        .response-box.escalate {
+            border-left-color: #ff9800;
+            background: #fff3e0;
+        }
+        
+        .response-box h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .response-box p {
+            color: #666;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .loading.active {
+            display: block;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+        
+        .alert {
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        
+        .alert.visible {
+            display: block;
+        }
+        
+        .alert-error {
+            background: #ffebee;
+            border: 1px solid #ef5350;
+            color: #c62828;
+        }
+        
+        .alert-info {
+            background: #e3f2fd;
+            border: 1px solid #42a5f5;
+            color: #1565c0;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .tab-btn {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: #999;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .field-list {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+        
+        .field-list-item {
+            background: white;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+            background: #ff5252;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .btn-small:hover {
+            background: #ff1744;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌟 Care Companion</h1>
+            <p>Real-time support for handling meltdowns</p>
+        </div>
+
+        <div class="content">
+            <!-- Tab Navigation -->
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('support')">Get Support</button>
+                <button class="tab-btn" onclick="switchTab('profile')">Child Profile</button>
+                <button class="tab-btn" onclick="switchTab('settings')">Settings</button>
+            </div>
+
+            <!-- Alert Messages -->
+            <div class="alert alert-error" id="alertError"></div>
+            <div class="alert alert-info" id="alertInfo"></div>
+
+            <!-- Tab 1: Get Support -->
+            <div class="tab-content active" id="support">
+                <div class="section">
+                    <div class="input-group">
+                        <label for="childSelect">Select Child</label>
+                        <select id="childSelect" onchange="loadChildProfile()">
+                            <option value="">-- Create New Profile First --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Current Situation</div>
+                    <div class="input-group">
+                        <label for="parentMessage">What's happening right now?</label>
+                        <textarea id="parentMessage" placeholder="Describe what's happening... E.g., 'She's screaming and won't stop. I'm not sure what triggered it.'"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label for="trigger">Detected trigger (optional)</label>
+                        <input type="text" id="trigger" placeholder="E.g., loud noise, sudden change...">
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-primary" onclick="getMeltdownSupport()">Get Guidance</button>
+                    <button class="btn-secondary" onclick="clearForm()">Clear</button>
+                </div>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Getting support...</p>
+                </div>
+
+                <div class="response-box" id="responseBox">
+                    <h3 id="responseTitle">Guidance</h3>
+                    <p id="responseContent"></p>
+                    <p style="margin-top: 10px; font-size: 12px; color: #999;" id="responseRisk"></p>
+                </div>
+            </div>
+
+            <!-- Tab 2: Child Profile -->
+            <div class="tab-content" id="profile">
+                <div class="section">
+                    <div class="section-title">Child Information</div>
+                    <div class="input-group">
+                        <label for="childName">Child's Name *</label>
+                        <input type="text" id="childName" placeholder="e.g., Emma">
+                    </div>
+                    <div class="input-group">
+                        <label for="childAge">Age</label>
+                        <input type="number" id="childAge" placeholder="e.g., 5">
+                    </div>
+                    <div class="input-group">
+                        <label for="communication">Preferred Communication Style</label>
+                        <input type="text" id="communication" placeholder="e.g., visual, verbal, tactile">
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Triggers & Methods</div>
+                    <div class="input-group">
+                        <label for="triggers">Known Triggers (comma-separated)</label>
+                        <textarea id="triggers" placeholder="loud noises, sudden changes, crowded places..."></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label for="successful">Methods That Work (comma-separated)</label>
+                        <textarea id="successful" placeholder="breathing exercises, weighted blanket, quiet space..."></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label for="failed">Methods to Avoid (comma-separated)</label>
+                        <textarea id="failed" placeholder="time-outs, forced eye contact, loud voices..."></textarea>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="notes">Additional Notes</label>
+                    <textarea id="notes" placeholder="Any other helpful information..."></textarea>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-primary" onclick="saveChildProfile()">Save Profile</button>
+                </div>
+            </div>
+
+            <!-- Tab 3: Settings -->
+            <div class="tab-content" id="settings">
+                <div class="section">
+                    <div class="section-title">Primary API Key</div>
+                    <div class="input-group">
+                        <label for="apiKey">Anthropic API Key *</label>
+                        <input type="password" id="apiKey" placeholder="sk-ant-...">
+                        <small style="color: #999; margin-top: 5px; display: block;">Get your key from console.anthropic.com. Stored securely in this browser only.</small>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Backup API Keys (Optional)</div>
+                    <div class="input-group">
+                        <label for="backupKeys">Backup Keys (comma-separated)</label>
+                        <textarea id="backupKeys" placeholder="sk-ant-key2, sk-ant-key3&#10;&#10;Leave empty if no backups needed.&#10;System will auto-switch if primary fails."></textarea>
+                    </div>
+                    <small style="color: #999; display: block; margin-top: 8px;">
+                        ✓ Add backup API keys separated by commas (e.g., sk-ant-abc123, sk-ant-def456)<br>
+                        ✓ System will automatically switch if primary key hits rate limits<br>
+                        ✓ Useful for production deployments for better reliability
+                    </small>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Server Configuration</div>
+                    <div class="input-group">
+                        <label for="apiUrl">API URL</label>
+                        <input type="text" id="apiUrl" value="http://localhost:8000" placeholder="http://your-api-endpoint">
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="testConnection()">Test Connection</button>
+                    <button class="btn-secondary" onclick="clearAllSettings()">Clear All</button>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Saved Profiles</div>
+                    <div class="field-list" id="profilesList">
+                        <p style="color: #999;">No profiles saved yet.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ================ CONFIGURATION ================
+        class Config {
+            static get apiKey() {
+                return localStorage.getItem('apiKey') || '';
+            }
+
+            static set apiKey(value) {
+                localStorage.setItem('apiKey', value);
+            }
+
+            static get backupApiKeys() {
+                return localStorage.getItem('backupApiKeys') || '';
+            }
+
+            static set backupApiKeys(value) {
+                localStorage.setItem('backupApiKeys', value);
+            }
+
+            static get apiUrl() {
+                return localStorage.getItem('apiUrl') || 'http://localhost:8000';
+            }
+
+            static set apiUrl(value) {
+                localStorage.setItem('apiUrl', value);
+            }
+
+            static get currentChildId() {
+                return localStorage.getItem('currentChildId') || '';
+            }
+
+            static set currentChildId(value) {
+                localStorage.setItem('currentChildId', value);
+            }
+        }
+
+        // ================ TAB NAVIGATION ================
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            // Load data if needed
+            if (tabName === 'settings') {
+                loadSettingsTab();
+            }
+        }
+
+        // ================ ALERTS ================
+        function showAlert(message, type = 'error') {
+            const alertBox = document.getElementById(`alert${type.charAt(0).toUpperCase() + type.slice(1)}`);
+            alertBox.textContent = message;
+            alertBox.classList.add('visible');
+            setTimeout(() => alertBox.classList.remove('visible'), 5000);
+        }
+
+        // ================ API CALLS ================
+        async function apiCall(endpoint, method = 'GET', data = null) {
+            const apiKey = Config.apiKey;
+            const backupKeys = Config.backupApiKeys;
+            const apiUrl = Config.apiUrl;
+
+            if (!apiKey) {
+                showAlert('API key not configured. Go to Settings.', 'error');
+                return null;
+            }
+
+            const options = {
+                method,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'api_key': apiKey
+                }
+            };
+
+            // Add backup keys if configured
+            if (backupKeys) {
+                options.headers['backup_api_keys'] = backupKeys;
+            }
+
+            if (data) {
+                options.body = JSON.stringify(data);
+            }
+
+            try {
+                const response = await fetch(`${apiUrl}${endpoint}`, options);
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || `HTTP ${response.status}`);
+                }
+                return await response.json();
+            } catch (error) {
+                showAlert(`API Error: ${error.message}`, 'error');
+                return null;
+            }
+        }
+
+        // ================ MELTDOWN SUPPORT ================
+        async function getMeltdownSupport() {
+            const childId = Config.currentChildId;
+            const message = document.getElementById('parentMessage').value.trim();
+            const trigger = document.getElementById('trigger').value.trim();
+
+            if (!childId) {
+                showAlert('Please select or create a child profile first.', 'error');
+                return;
+            }
+
+            if (!message) {
+                showAlert('Please describe what\'s happening.', 'error');
+                return;
+            }
+
+            document.getElementById('loading').classList.add('active');
+
+            const result = await apiCall('/api/meltdown-support', 'POST', {
+                child_id: childId,
+                message: message,
+                detected_trigger: trigger || null
+            });
+
+            document.getElementById('loading').classList.remove('active');
+
+            if (result) {
+                const responseBox = document.getElementById('responseBox');
+                const isEscalate = result.action === 'ESCALATE';
+
+                responseBox.classList.add('visible');
+                responseBox.classList.toggle('escalate', isEscalate);
+
+                document.getElementById('responseTitle').textContent =
+                    isEscalate ? '⚠️ Need Professional Support' : '💙 Here\'s What Can Help';
+                document.getElementById('responseContent').textContent = result.response;
+                document.getElementById('responseRisk').textContent =
+                    `Risk Level: ${result.risk_level} | Child: ${result.child_name}`;
+
+                if (isEscalate) {
+                    showAlert('This situation may need professional attention. Consider reaching out to a therapist.', 'info');
+                }
+            }
+        }
+
+        // ================ CHILD PROFILE ================
+        function parseList(str) {
+            return str.split(',').map(s => s.trim()).filter(s => s);
+        }
+
+        async function saveChildProfile() {
+            const name = document.getElementById('childName').value.trim();
+            const age = document.getElementById('childAge').value;
+            const communication = document.getElementById('communication').value.trim();
+            const triggers = parseList(document.getElementById('triggers').value);
+            const successful = parseList(document.getElementById('successful').value);
+            const failed = parseList(document.getElementById('failed').value);
+            const notes = document.getElementById('notes').value.trim();
+
+            if (!name) {
+                showAlert('Please enter the child\'s name.', 'error');
+                return;
+            }
+
+            const result = await apiCall('/api/profiles', 'POST', {
+                name,
+                age: age ? parseInt(age) : null,
+                triggers,
+                successful_methods: successful,
+                failed_methods: failed,
+                notes: notes || null,
+                preferred_communication: communication || null
+            });
+
+            if (result) {
+                showAlert('Profile saved successfully!', 'info');
+                Config.currentChildId = result.child_id;
+                loadChildProfiles();
+                document.getElementById('parentMessage').focus();
+            }
+        }
+
+        async function loadChildProfile() {
+            const childId = document.getElementById('childSelect').value;
+            Config.currentChildId = childId;
+        }
+
+        // ================ CHILD PROFILES LIST ================
+        async function loadChildProfiles() {
+            const result = await apiCall('/api/profiles', 'GET');
+
+            if (result) {
+                const selectRoot = document.getElementById('childSelect');
+                const profilesList = document.getElementById('profilesList');
+
+                // Update select dropdown
+                selectRoot.innerHTML = '<option value="">-- Create New Profile --</option>';
+                result.profiles.forEach(profile => {
+                    const option = document.createElement('option');
+                    option.value = profile.child_id;
+                    option.textContent = profile.name;
+                    selectRoot.appendChild(option);
+                });
+
+                // Update profiles list in settings
+                if (result.profiles.length > 0) {
+                    profilesList.innerHTML = result.profiles.map(profile => `
+                        <div class="field-list-item">
+                            <div>
+                                <strong>${profile.name}</strong>
+                                <br>
+                                <small style="color: #999;">Age: ${profile.age || 'Not specified'} | Triggers: ${profile.triggers.length}</small>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    profilesList.innerHTML = '<p style="color: #999;">No profiles saved yet.</p>';
+                }
+            }
+        }
+
+        // ================ SETTINGS ================
+        function loadSettingsTab() {
+            document.getElementById('apiKey').value = Config.apiKey;
+            const backupKeysField = document.getElementById('backupKeys');
+            if (backupKeysField) {
+                backupKeysField.value = Config.backupApiKeys;
+            }
+            document.getElementById('apiUrl').value = Config.apiUrl;
+            loadChildProfiles();
+        }
+
+        // Setup event listeners when DOM is ready
+        function setupEventListeners() {
+            const apiKeyInput = document.getElementById('apiKey');
+            const backupKeysInput = document.getElementById('backupKeys');
+            const apiUrlInput = document.getElementById('apiUrl');
+
+            if (apiKeyInput) {
+                apiKeyInput.addEventListener('change', (e) => {
+                    Config.apiKey = e.target.value;
+                });
+            }
+
+            if (backupKeysInput) {
+                backupKeysInput.addEventListener('change', (e) => {
+                    Config.backupApiKeys = e.target.value;
+                });
+            }
+
+            if (apiUrlInput) {
+                apiUrlInput.addEventListener('change', (e) => {
+                    Config.apiUrl = e.target.value;
+                });
+            }
+        }
+
+        async function testConnection() {
+            const result = await apiCall('/health', 'GET');
+            if (result) {
+                showAlert('✓ Connection successful!', 'info');
+            }
+        }
+
+        function clearAllSettings() {
+            if (confirm('Are you sure? This will clear all saved settings and profiles.')) {
+                localStorage.clear();
+                document.getElementById('apiKey').value = '';
+                const backupKeysField = document.getElementById('backupKeys');
+                if (backupKeysField) {
+                    backupKeysField.value = '';
+                }
+                document.getElementById('apiUrl').value = 'http://localhost:8000';
+                showAlert('All settings cleared.', 'info');
+                location.reload();
+            }
+        }
+
+        // ================ FORM ACTIONS ================
+        function clearForm() {
+            document.getElementById('parentMessage').value = '';
+            document.getElementById('trigger').value = '';
+            document.getElementById('responseBox').classList.remove('visible');
+        }
+
+        // ================ INITIALIZE ================
+        window.addEventListener('DOMContentLoaded', () => {
+            setupEventListeners();
+            loadChildProfiles();
+        });
+    </script>
+</body>
+
+</html>
